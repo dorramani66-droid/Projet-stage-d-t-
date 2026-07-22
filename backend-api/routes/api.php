@@ -5,7 +5,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClientPotentielleController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\EnvoiNewsletterController;
 
+Route::post('/envoyer-newsletter', [EnvoiNewsletterController::class, 'envoyer']);
 Route::apiResource('produits', ProduitController::class);
 Route::apiResource('clients-potentiels', ClientPotentielleController::class);
 Route::post('/generate-newsletter', [NewsletterController::class, 'generate'])->name('generate-newsletter');
