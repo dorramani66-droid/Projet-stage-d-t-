@@ -7,9 +7,49 @@ import '../models/client.dart';
 
 class ClientProvider extends ChangeNotifier {
   final String baseUrl;
+  bool isLoading = false;
+  List<Map<String, dynamic>> clients = [];
+  String? errorMessage;
 
   ClientProvider({String? baseUrl})
-    : baseUrl = baseUrl ?? 'http://10.0.2.2:8000/api';
+    : baseUrl = baseUrl ?? 'http://localhost:8000/api';
+
+  Future<void> fetchClients() async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/clients-potentiels'));
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        if (decoded is List) {
+          clients = decoded
+              .whereType<Map<String, dynamic>>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        } else if (decoded is Map<String, dynamic> && decoded['data'] is List) {
+          clients = (decoded['data'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        } else {
+          clients = [];
+        }
+      } else {
+        clients = [];
+        errorMessage = 'Impossible de charger les clients';
+      }
+    } catch (e) {
+      clients = [];
+      errorMessage = 'Erreur réseau: $e';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<bool> addClient(ClientPotentiel client) async {
     final uri = Uri.parse('$baseUrl/clients-potentiels');
